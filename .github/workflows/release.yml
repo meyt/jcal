@@ -38,6 +38,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Cache cross-compiler apt packages
+        if: matrix.cross_pkg != ''
+        uses: actions/cache@v5
+        with:
+          path: /tmp/apt-cache
+          key: ${{ runner.os }}-${{ matrix.deb_arch }}-${{ matrix.cross_pkg }}-v1
+
       - name: Build and package
         id: ci
         env:

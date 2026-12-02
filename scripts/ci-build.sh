@@ -15,13 +15,20 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 fi
 
-# Install CI build/packaging dependencies
-sudo apt-get update
-PKGS="dpkg-dev gzip"
-if [ -n "$CROSS_PKG" ]; then
+# Install missing CI build/packaging dependencies
+PKGS=""
+command -v dpkg-deb >/dev/null 2>&1 || PKGS="$PKGS dpkg-dev"
+command -v gzip >/dev/null 2>&1 || PKGS="$PKGS gzip"
+if [ -n "$CROSS_PKG" ] && ! command -v "$CC" >/dev/null 2>&1; then
   PKGS="$PKGS $CROSS_PKG"
 fi
-sudo apt-get install -y $PKGS
+
+if [ -n "$PKGS" ]; then
+  mkdir -p /tmp/apt-cache/partial
+  sudo apt-get update
+  sudo apt-get install -y --no-install-recommends \
+    -o Dir::Cache::archives=/tmp/apt-cache $PKGS
+fi
 
 # Run tests on native builds
 if [ -z "$CROSS_PKG" ]; then
