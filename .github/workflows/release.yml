@@ -1,0 +1,182 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 0.5.1 or v0.5.1). Defaults to version in configure.ac if empty.'
+        required: false
+        type: string
+      prerelease:
+        description: 'Mark as prerelease'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.deb_arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - deb_arch: amd64
+            host: ""
+            cross_pkg: ""
+            strip: strip
+          - deb_arch: arm64
+            host: aarch64-linux-gnu
+            cross_pkg: gcc-aarch64-linux-gnu
+            strip: aarch64-linux-gnu-strip
+          - deb_arch: armhf
+            host: arm-linux-gnueabihf
+            cross_pkg: gcc-arm-linux-gnueabihf
+            strip: arm-linux-gnueabihf-strip
+
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Resolve version and tag
+        id: meta
+        run: |
+          RAW_VERSION="${{ inputs.version }}"
+          if [ -z "$RAW_VERSION" ]; then
+            RAW_VERSION=$(sed -n 's/^AC_INIT(\[jcal\], \[\([^]]*\)\].*/\1/p' sources/configure.ac)
+          fi
+          VERSION="${RAW_VERSION#v}"
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          PKGS="autoconf automake libtool dpkg-dev"
+          if [ -z "${{ matrix.cross_pkg }}" ]; then
+            PKGS="$PKGS libreadline-dev"
+          else
+            PKGS="$PKGS ${{ matrix.cross_pkg }}"
+          fi
+          sudo apt-get install -y $PKGS
+
+      - name: Generate build scripts
+        run: |
+          cd sources
+          ./autogen.sh
+
+      - name: Build standalone binaries
+        run: |
+          mkdir -p dist staging
+          CONFIGURE_ARGS="--prefix=/usr --disable-shared --enable-static"
+          if [ -n "${{ matrix.host }}" ]; then
+            CONFIGURE_ARGS="$CONFIGURE_ARGS --host=${{ matrix.host }} ac_cv_func_malloc_0_nonnull=yes ac_cv_func_working_mktime=yes"
+          fi
+          cd sources
+          ./configure $CONFIGURE_ARGS
+          make -C libjalali
+          make -C src
+          cd ..
+          cp sources/src/jcal sources/src/jdate staging/
+          ${{ matrix.strip }} staging/jcal staging/jdate
+          cp README.md staging/
+          tar -czf "dist/jcal-${{ steps.meta.outputs.version }}-linux-${{ matrix.deb_arch }}.tar.gz" -C staging jcal jdate README.md
+
+      - name: Build .deb package
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          DEB_ARCH="${{ matrix.deb_arch }}"
+          PKG_DIR="$(pwd)/deb-pkg"
+          rm -rf "$PKG_DIR"
+          mkdir -p "$PKG_DIR/DEBIAN"
+
+          CONFIGURE_ARGS="--prefix=/usr"
+          if [ -n "${{ matrix.host }}" ]; then
+            CONFIGURE_ARGS="$CONFIGURE_ARGS --host=${{ matrix.host }} ac_cv_func_malloc_0_nonnull=yes ac_cv_func_working_mktime=yes"
+          fi
+
+          cd sources
+          make distclean || true
+          ./configure $CONFIGURE_ARGS
+          if [ -z "${{ matrix.host }}" ]; then
+            make
+          else
+            make -C libjalali
+            make -C src
+            make -C man
+          fi
+          make -C libjalali install DESTDIR="$PKG_DIR"
+          make -C src install DESTDIR="$PKG_DIR"
+          make -C man install DESTDIR="$PKG_DIR"
+          cd ..
+
+          ${{ matrix.strip }} "$PKG_DIR/usr/bin/jcal" "$PKG_DIR/usr/bin/jdate"
+          ${{ matrix.strip }} --strip-unneeded "$PKG_DIR"/usr/lib/libjalali.so.*
+
+          cat <<EOF > "$PKG_DIR/DEBIAN/control"
+          Package: jcal
+          Version: ${VERSION}
+          Section: utils
+          Priority: optional
+          Architecture: ${DEB_ARCH}
+          Maintainer: persiancal <https://github.com/persiancal/jcal>
+          Depends: libc6
+          Description: Jalali calendar library and command-line utilities
+           Jalali calendar is a small and portable free software library to
+           manipulate date and time in the Jalali calendar system, along with
+           the jcal and jdate command-line utilities.
+          EOF
+
+          cat <<'EOF' > "$PKG_DIR/DEBIAN/postinst"
+          #!/bin/sh
+          set -e
+          if [ "$1" = "configure" ]; then
+              ldconfig
+          fi
+          EOF
+          chmod 0755 "$PKG_DIR/DEBIAN/postinst"
+
+          cat <<'EOF' > "$PKG_DIR/DEBIAN/postrm"
+          #!/bin/sh
+          set -e
+          if [ "$1" = "remove" ]; then
+              ldconfig
+          fi
+          EOF
+          chmod 0755 "$PKG_DIR/DEBIAN/postrm"
+
+          dpkg-deb --build --root-owner-group "$PKG_DIR" "dist/jcal_${VERSION}_${DEB_ARCH}.deb"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.deb_arch }}
+          path: dist/*
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: Release ${{ needs.build.outputs.tag }}
+          prerelease: ${{ inputs.prerelease || false }}
+          generate_release_notes: true
+          files: dist/*
