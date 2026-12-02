@@ -25,12 +25,12 @@ jobs:
             cc: aarch64-linux-gnu-gcc
             ar: aarch64-linux-gnu-ar
             strip: aarch64-linux-gnu-strip
-            cross_pkg: gcc-aarch64-linux-gnu
+            cross_pkg: gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           - deb_arch: armhf
             cc: arm-linux-gnueabihf-gcc
             ar: arm-linux-gnueabihf-ar
             strip: arm-linux-gnueabihf-strip
-            cross_pkg: gcc-arm-linux-gnueabihf
+            cross_pkg: gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
 
     outputs:
       tag: ${{ steps.ci.outputs.tag }}
@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: /tmp/apt-cache
-          key: ${{ runner.os }}-${{ matrix.deb_arch }}-${{ matrix.cross_pkg }}-v1
+          key: ${{ runner.os }}-${{ matrix.deb_arch }}-cross-v2
 
       - name: Build and package
         id: ci
