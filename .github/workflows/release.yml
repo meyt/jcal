@@ -55,7 +55,7 @@ jobs:
           CROSS_PKG: ${{ matrix.cross_pkg }}
         run: ./scripts/ci-build.sh "${{ github.ref_name }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.deb_arch }}
           path: dist/*
@@ -65,7 +65,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
