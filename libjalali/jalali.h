@@ -31,7 +31,9 @@ extern "C" {
 #endif
 #endif
 
-#define LIBJALALI_VERSION "0.5.1"
+#ifndef LIBJALALI_VERSION
+#define LIBJALALI_VERSION "0.0.0"
+#endif
 
 struct jtm {
   int tm_sec;          /* Seconds. (0-59) */

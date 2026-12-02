@@ -4,13 +4,10 @@ source "$THIS_DIR/base.sh"
 
 DEB_ARCH="${DEB_ARCH:-amd64}"
 CROSS_PKG="${CROSS_PKG:-}"
-RAW_VERSION="${1:-${VERSION:-}}"
-
-if [ -z "$RAW_VERSION" ]; then
-  RAW_VERSION="$(sed -n 's/^#define LIBJALALI_VERSION "\([^"]*\)"/\1/p' libjalali/jalali.h)"
+if [ -n "${1:-}" ]; then
+  VERSION="${1#v}"
 fi
-
-VERSION="${RAW_VERSION#v}"
+export VERSION
 TAG="v${VERSION}"
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then

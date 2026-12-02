@@ -27,7 +27,9 @@
 #define JCAL_VALID_ARGS "13jyVNePp"
 #define PAHLAVI_ISLAMIC_DIFF 1180
 
-#define JCAL_VERSION "0.5.1"
+#ifndef JCAL_VERSION
+#define JCAL_VERSION "0.0.0"
+#endif
 
 struct cal_layout {
   int color;   /* If enabled, drawer tries to colorize output. */

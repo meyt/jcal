@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+VERSION="${VERSION:-$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")}"
+VERSION="${VERSION#v}"
+
 CC="${CC:-cc}"
 AR="${AR:-ar}"
 STRIP_BIN="${STRIP:-strip}"

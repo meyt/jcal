@@ -21,7 +21,9 @@
 #ifndef JDATE_H
 #define JDATE_H
 
-#define JDATE_VERSION "0.5.1"
+#ifndef JDATE_VERSION
+#define JDATE_VERSION "0.0.0"
+#endif
 
 /* short options */
 #define JDATE_VALID_ARGS "a:r:d:j:g:RuhV"

@@ -2,9 +2,6 @@
 THIS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$THIS_DIR/base.sh"
 
-VERSION="${VERSION:-$(sed -n 's/^#define LIBJALALI_VERSION "\([^"]*\)"/\1/p' libjalali/jalali.h)}"
-VERSION="${VERSION#v}"
-
 if [ -z "${DEB_ARCH:-}" ]; then
   if command -v dpkg >/dev/null 2>&1; then
     DEB_ARCH="$(dpkg --print-architecture)"

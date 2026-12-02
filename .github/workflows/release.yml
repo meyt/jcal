@@ -1,17 +1,9 @@
 name: release
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release version (e.g. 0.5.1 or v0.5.1). Defaults to version in jalali.h if empty.'
-        required: false
-        type: string
-      prerelease:
-        description: 'Mark as prerelease'
-        required: false
-        default: false
-        type: boolean
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -54,7 +46,7 @@ jobs:
           AR: ${{ matrix.ar }}
           STRIP: ${{ matrix.strip }}
           CROSS_PKG: ${{ matrix.cross_pkg }}
-        run: ./scripts/ci-build.sh "${{ inputs.version }}"
+        run: ./scripts/ci-build.sh "${{ github.ref_name }}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -75,6 +67,5 @@ jobs:
         with:
           tag_name: ${{ needs.build.outputs.tag }}
           name: Release ${{ needs.build.outputs.tag }}
-          prerelease: ${{ inputs.prerelease || false }}
           generate_release_notes: true
           files: dist/*

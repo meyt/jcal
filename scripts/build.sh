@@ -20,9 +20,11 @@ done
 
 mkdir -p "$OBJ_DIR" "$BIN_DIR" "$LIB_DIR"
 
+VER_DEFS="-DLIBJALALI_VERSION=\"$VERSION\" -DJCAL_VERSION=\"$VERSION\" -DJDATE_VERSION=\"$VERSION\""
+
 # Compile libjalali objects
-$CC $CFLAGS -Ilibjalali -fPIC -c libjalali/jalali.c -o "$OBJ_DIR/jalali.o"
-$CC $CFLAGS -Ilibjalali -fPIC -c libjalali/jtime.c  -o "$OBJ_DIR/jtime.o"
+$CC $CFLAGS $VER_DEFS -Ilibjalali -fPIC -c libjalali/jalali.c -o "$OBJ_DIR/jalali.o"
+$CC $CFLAGS $VER_DEFS -Ilibjalali -fPIC -c libjalali/jtime.c  -o "$OBJ_DIR/jtime.o"
 
 # Build static and shared libraries
 $AR rcs "$LIB_DIR/libjalali.a" "$OBJ_DIR/jalali.o" "$OBJ_DIR/jtime.o"
@@ -38,8 +40,8 @@ else
   LINK_ARGS=("-L$LIB_DIR" "-ljalali")
 fi
 
-$CC $CFLAGS -Ilibjalali -fno-inline src/jcal.c  "${LINK_ARGS[@]}" $LDFLAGS -o "$BIN_DIR/jcal"
-$CC $CFLAGS -Ilibjalali -fno-inline src/jdate.c "${LINK_ARGS[@]}" $LDFLAGS -o "$BIN_DIR/jdate"
+$CC $CFLAGS $VER_DEFS -Ilibjalali -fno-inline src/jcal.c  "${LINK_ARGS[@]}" $LDFLAGS -o "$BIN_DIR/jcal"
+$CC $CFLAGS $VER_DEFS -Ilibjalali -fno-inline src/jdate.c "${LINK_ARGS[@]}" $LDFLAGS -o "$BIN_DIR/jdate"
 
 if [ "$DO_STRIP" = "1" ]; then
   $STRIP_BIN "$BIN_DIR/jcal" "$BIN_DIR/jdate"
