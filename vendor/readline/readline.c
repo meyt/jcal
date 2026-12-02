@@ -45,6 +45,4 @@ char *readline(const char *prompt) {
   return buf;
 }
 
-void add_history(const char *line) {
-  (void)line;
-}
+void add_history(const char *line) { (void)line; }

@@ -64,11 +64,14 @@ int main(int argc, char **argv) {
 
     struct jtm j_out = {0};
     jgmtime_r(&t, &j_out);
-    if (j_out.tm_year != jy || (j_out.tm_mon + 1) != jm || j_out.tm_mday != jd) {
+    if (j_out.tm_year != jy || (j_out.tm_mon + 1) != jm ||
+        j_out.tm_mday != jd) {
       if (g2j_mismatches < 20) {
         fprintf(stderr,
-                "G->J mismatch at %04d-%02d-%02d: expected %04d-%02d-%02d, got %04d-%02d-%02d\n",
-                gy, gm, gd, jy, jm, jd, j_out.tm_year, j_out.tm_mon + 1, j_out.tm_mday);
+                "G->J mismatch at %04d-%02d-%02d: expected %04d-%02d-%02d, "
+                "got %04d-%02d-%02d\n",
+                gy, gm, gd, jy, jm, jd, j_out.tm_year, j_out.tm_mon + 1,
+                j_out.tm_mday);
       }
       g2j_mismatches++;
     }
@@ -83,11 +86,14 @@ int main(int argc, char **argv) {
 
     struct tm g_out = {0};
     gmtime_r(&t2, &g_out);
-    if ((g_out.tm_year + 1900) != gy || (g_out.tm_mon + 1) != gm || g_out.tm_mday != gd) {
+    if ((g_out.tm_year + 1900) != gy || (g_out.tm_mon + 1) != gm ||
+        g_out.tm_mday != gd) {
       if (j2g_mismatches < 20) {
         fprintf(stderr,
-                "J->G mismatch at %04d-%02d-%02d: expected %04d-%02d-%02d, got %04d-%02d-%02d\n",
-                jy, jm, jd, gy, gm, gd, g_out.tm_year + 1900, g_out.tm_mon + 1, g_out.tm_mday);
+                "J->G mismatch at %04d-%02d-%02d: expected %04d-%02d-%02d, "
+                "got %04d-%02d-%02d\n",
+                jy, jm, jd, gy, gm, gd, g_out.tm_year + 1900, g_out.tm_mon + 1,
+                g_out.tm_mday);
       }
       j2g_mismatches++;
     }
@@ -106,7 +112,8 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  printf("Checked %ld date pairs from %s: G->J mismatches=%ld, J->G mismatches=%ld\n",
+  printf("Checked %ld date pairs from %s: G->J mismatches=%ld, "
+         "J->G mismatches=%ld\n",
          total, csv_path, g2j_mismatches, j2g_mismatches);
 
   return (g2j_mismatches == 0 && j2g_mismatches == 0) ? 0 : 1;

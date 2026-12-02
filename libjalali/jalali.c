@@ -92,7 +92,7 @@ int jalali_is_jleap(int year) {
     return leap == 0;
   }
 
-  /* Keeping the old 2820-year cycle algorithm as fallback outside [-61, 3177] */
+  /* Fallback to the 2820-year cycle algorithm outside [-61, 3177]. */
 
   int pr = year;
 
