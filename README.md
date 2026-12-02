@@ -1,15 +1,34 @@
 jcal
 ====
-<a href="https://repology.org/project/jcal/versions">
-    <img src="https://repology.org/badge/vertical-allrepos/jcal.svg" alt="Packaging status" align="right">
-</a>
+[![release][release-badge]][release-url]
 
-Jalali calendar is a small and portable free software library to manipulate date and time in Jalali calendar system.
-It's written in C and has absolutely zero dependencies. It works on top of any POSIX.1-2001 (and later) compatible
-libc implementations. Jalali calendar provides an API similar to that of libc's timezone, date and time functions.
 
-Jalali calendar package consists of a library namely `libjalali` and two simple and easy to use terminal tools, `jcal`
-and `jdate` with functionality similar to UNIX `cal` and `date`.
+[release-badge]: https://github.com/meyt/jcal/actions/workflows/release.yml/badge.svg
+[release-url]: https://github.com/meyt/jcal/actions/workflows/release.yml
+[lint-badge]: https://github.com/meyt/jcal/actions/workflows/lint.yml/badge.svg
+[lint-url]: https://github.com/meyt/jcal/actions/workflows/lint.yml
+
+Jalali calendar is a small and portable free software library to manipulate
+date and time in the Jalali calendar system. It is written in C and has
+zero external dependencies, working on top of any POSIX.1-2001 (and later)
+compatible libc implementation. It provides an API similar to libc's
+timezone, date, and time functions.
+
+The package consists of the `libjalali` library and two command-line tools,
+`jcal` and `jdate`, with functionality similar to UNIX `cal` and `date`.
+Both tools automatically use Persian digits and names when a Persian locale
+(`LC_ALL`/`LC_TIME`/`LANG` starting with `fa`) is active.
+
+This fork reorganizes the project into a clean layout, drops the old Python
+bindings and tooling, and keeps plain C with the original algorithms plus
+accuracy fixes and locale-aware output.
+
+## Download
+
+Prebuilt Linux binaries (`amd64`, `arm64`, `armhf`) and `.deb` packages are
+available on the [GitHub Releases][latest-release] page.
+
+[latest-release]: https://github.com/meyt/jcal/releases/latest
 
 ## Usage
 
@@ -38,26 +57,29 @@ See `man jdate` for more information.
 
 ## Build, Test, and Install
 
-You can run the scripts directly (no `make` required) or use the `Makefile` catalog:
-
 ```bash
 # Build libjalali, jcal, and jdate
-./scripts/build.sh          # or: make
+make
 
 # Build standalone binaries statically linked against libjalali.a
-./scripts/build.sh --static # or: make static
+make static
 
-# Run tests (installs gzip if needed, builds tests, runs icu_compare)
-./scripts/test.sh           # or: make test
+# Run tests (installs gzip if needed, builds tests, runs test suite)
+make test
 
 # Build a .deb package in dist/
-./scripts/deb.sh            # or: make deb
+make deb
 
 # Install binaries, libraries, headers, and man pages
 sudo make install PREFIX=/usr
+
+# Clean build artifacts
+make clean
 ```
 
 ---
 
-This library was written and maintained by Ashkan Ghasemi, he passed away in an [accident](https://jadi.net/2017/10/ashkan-ghasemi/).
-Therefore there is no way to migrate the original repository to another person, so this fork is for keep the project alive.
+This library was written and maintained by Ashkan Ghasemi, who passed away
+in an [accident](https://jadi.net/2017/10/ashkan-ghasemi/). Because there is
+no way to migrate the original repository to another maintainer, this fork
+exists to keep the project alive.

@@ -19,6 +19,7 @@
  * along with libjalali.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -887,4 +888,20 @@ int jalali_to_farsi(char *buf, size_t n, int padding, char *pad, int d) {
   buf[i] = 0;
 
   return i;
+}
+
+int jalali_is_persian_locale(void) {
+  const char *loc = setlocale(LC_TIME, "");
+  if (!loc || strcmp(loc, "C") == 0 || strcmp(loc, "POSIX") == 0) {
+    const char *env = getenv("LC_ALL");
+    if (!env || !*env)
+      env = getenv("LC_TIME");
+    if (!env || !*env)
+      env = getenv("LANG");
+    loc = env;
+  }
+  if (!loc)
+    return 0;
+  return (strncmp(loc, "fa", 2) == 0 &&
+          (loc[2] == '\0' || loc[2] == '_' || loc[2] == '.' || loc[2] == '@'));
 }

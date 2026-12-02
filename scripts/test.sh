@@ -56,5 +56,6 @@ for src in tests/jtime/*.c; do
   fi
 done
 
-# Run ICU date comparison test
+# Run tests
+"$TEST_DIR/locale_test"
 "$TEST_DIR/icu_compare" "$ICU_CSV"

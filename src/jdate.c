@@ -271,8 +271,10 @@ int main(int argc, char **argv) {
 
   if (action.normal) {
     if (!action.gregorian) {
+      const char *fmt =
+          jalali_is_persian_locale() ? "%E" : "%h %b %d %H:%M:%S %Z %Y";
       action.utc ? jgmtime_r(&t, &j) : jlocaltime_r(&t, &j);
-      jstrftime(buf, MAX_BUF_SIZE, "%h %b %d %H:%M:%S %Z %Y", &j);
+      jstrftime(buf, MAX_BUF_SIZE, fmt, &j);
     } else {
       action.utc ? gmtime_r(&t, &g) : localtime_r(&t, &g);
       strftime(buf, MAX_BUF_SIZE, "%a %b %d %H:%M:%S %Z %Y", &g);

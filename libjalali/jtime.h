@@ -56,6 +56,8 @@ extern struct jtm *jlocaltime_r(const time_t *timep, struct jtm *result);
 
 extern int jalali_to_farsi(char *buf, size_t n, int padding, char *pad, int d);
 
+extern int jalali_is_persian_locale(void);
+
 #ifdef __cplusplus
 }
 #endif

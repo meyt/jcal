@@ -508,7 +508,7 @@ int main(int argc, char **argv) {
 
   l.color = 1;
   l.pahlavi = 0;
-  l.farsi = 0;
+  l.farsi = jalali_is_persian_locale();
   l.julian = 0;
   l.english = 0;
   l.margin = 3;
@@ -565,6 +565,7 @@ int main(int argc, char **argv) {
       /* Displays English names of weekdays. */
     case 'e':
       l.english = 1;
+      l.farsi = 0;
       break;
 
       /* Display one-month calendar for a given date. */
