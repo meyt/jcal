@@ -56,6 +56,8 @@ Priority: optional
 Architecture: ${DEB_ARCH}
 Maintainer: persiancal <https://github.com/persiancal/jcal>
 Depends: libc6
+Conflicts: libjalali0, libjalali-dev
+Replaces: libjalali0, libjalali-dev
 Description: Jalali calendar library and command-line utilities
  Jalali calendar is a small and portable free software library to
  manipulate date and time in the Jalali calendar system, along with
